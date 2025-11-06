@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Teranga Marine — Transport maritime urbain</title>
+  <meta name="description" content="Teranga Marine — traversées rapides et sûres entre les localités côtières de la région de Dakar." />
+
+  <style>
+    :root{--bg:#ffffff;--muted:#6b7280;--accent:#0ea5e9;--dark:#05386b;--card:#f8fafc}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;background:var(--bg);color:#04263a;overflow-x:hidden}
+    .wrap{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;animation:slideDown 0.6s ease}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:64px;height:64px;border-radius:10px;display:grid;place-items:center;background:#fff;padding:4px;transition:transform 0.3s ease;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+    .logo:hover{transform:scale(1.05)}
+    .logo img{width:100%;height:100%;object-fit:contain}
+    nav a{color:var(--dark);margin-left:12px;text-decoration:none;font-weight:600;position:relative;transition:color 0.3s ease}
+    nav a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--accent);transition:width 0.3s ease}
+    nav a:hover{color:var(--accent)}
+    nav a:hover::after{width:100%}
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;margin-top:18px;animation:fadeIn 0.8s ease}
+    .hero h1{font-size:clamp(26px,4vw,40px);margin:0;color:var(--dark);animation:slideRight 0.8s ease}
+    .hero p{color:var(--muted);margin-top:8px;animation:slideRight 1s ease}
+    .btn{display:inline-block;padding:10px 16px;border-radius:10px;background:var(--accent);color:white;font-weight:700;text-decoration:none;border:none;cursor:pointer;transition:all 0.3s ease;position:relative;overflow:hidden}
+    .btn::before{content:'';position:absolute;top:50%;left:50%;width:0;height:0;border-radius:50%;background:rgba(255,255,255,0.3);transition:width 0.6s,height 0.6s,top 0.6s,left 0.6s;transform:translate(-50%,-50%)}
+    .btn:hover::before{width:300px;height:300px}
+    .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(14,165,233,0.4)}
+    .section{margin-top:36px;animation:fadeInUp 0.8s ease}
+    h2{margin:0 0 12px 0;color:var(--dark)}
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(6,30,46,0.06);transition:all 0.3s ease}
+    .card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(6,30,46,0.12)}
+    #map-wrapper{height:420px;border-radius:10px;animation:zoomIn 0.8s ease;margin-top:16px}
+    .three-maps{display:flex;gap:10px;height:100%}
+    .map-card{flex:1;min-width:200px;border-radius:8px;overflow:hidden;background:white;display:flex;flex-direction:column;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+    .map-title{padding:10px 12px;border-bottom:2px solid #e0f2fe;font-weight:700;background:#f0f9ff;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--dark)}
+    .map-instance{flex:1;position:relative;min-height:320px;overflow:hidden}
+    .map-instance img{width:100%;height:100%;object-fit:cover}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+    .grid .card{animation:fadeInUp 0.6s ease}
+    .grid .card:nth-child(1){animation-delay:0.1s}
+    .grid .card:nth-child(2){animation-delay:0.2s}
+    .grid .card:nth-child(3){animation-delay:0.3s}
+    footer{margin-top:36px;padding-top:20px;border-top:1px solid #e6eef6;color:var(--muted)}
+
+    .modal{position:fixed;inset:0;background:rgba(2,6,23,0.5);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);z-index:1000;animation:fadeIn 0.3s ease}
+    .modal .panel{background:white;padding:18px;border-radius:8px;width:360px;animation:scaleIn 0.3s ease;box-shadow:0 20px 60px rgba(2,6,23,0.3)}
+    label{display:block;margin-top:10px;font-weight:600;color:var(--muted);font-size:13px}
+    input[type=number],select,input[type=text]{width:100%;padding:8px;border-radius:8px;border:1px solid #e6eef6;margin-top:6px;transition:all 0.3s ease}
+    input[type=number]:focus,select:focus,input[type=text]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,233,0.1)}
+    .flex{display:flex;gap:8px}
+    .muted{color:var(--muted)}
+
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes slideRight{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes scaleIn{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
+    @keyframes zoomIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+
+    .hero-img{position:relative;animation:float 3s ease-in-out infinite}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+    .status-indicator{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;animation:blink 2s infinite}
+    .status-indicator.active{background:#10b981}
+    .status-indicator.inactive{background:#ef4444}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0.5}}
+
+    .capacity-bar{width:100%;height:6px;background:#e5e7eb;border-radius:10px;overflow:hidden;margin-top:6px}
+    .capacity-fill{height:100%;background:linear-gradient(90deg,#10b981,#0ea5e9);transition:width 0.5s ease;border-radius:10px}
+
+    @media (max-width:1100px){
+      .three-maps{flex-direction:column;height:auto}
+      .map-card{min-height:300px}
+      .hero{grid-template-columns:1fr}
+      .logo{width:48px;height:48px}
+      .wrap{padding:10px}
+      nav{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">
+          <img src="./logo.jpeg" alt="Teranga Marine" style="width:100%;height:100%;object-fit:contain;border-radius:10px"/>
+        </div>
+        <div>
+          <div style="font-weight:800;letter-spacing:0.6px">Teranga Marine</div>
+          <div style="font-size:12px;color:var(--muted)">Un transport maritime pour désengorger la capitale</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#accueil">Accueil</a>
+        <a href="#lignes">Lignes & Horaires</a>
+        <a href="#billetterie">Billetterie</a>
+        <a href="#actualites">Actualités</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="accueil" class="hero">
+        <div>
+          <h1>Bienvenue sur Teranga Marine — un nouveau souffle pour la mobilité à Dakar.</h1>
+          <p>Teranga Marine est une startup de transport maritime urbain offrant des traversées rapides et sûres entre les localités côtières de la région de Dakar. Consultez les lignes en temps réel, réservez vos billets et suivez nos ferrys — simple, rapide, sûr.</p>
+          <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">
+            <a class="btn" href="#lignes">Découvrir nos lignes</a>
+            <a class="btn" id="open-ticket" style="background:#0369a1" href="#billetterie">Réserver un billet</a>
+          </div>
+        </div>
+        <div class="hero-img">
+          <div class="card" style="text-align:center">
+            <img src="./logo.jpeg" alt="Logo Teranga Marine" style="max-width:280px;margin:auto;display:block"/>
+            <p class="muted" style="margin-top:10px">Majoor • Kajoor • Ngoone</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="lignes" class="section">
+        <h2>Nos lignes & horaires</h2>
+        <div class="card" style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:12px">
+            <h3 style="margin:0;font-size:18px">Carte interactive en temps réel</h3>
+            <div style="display:flex;gap:16px;font-size:13px;flex-wrap:wrap">
+              <div><span style="display:inline-block;width:12px;height:12px;background:#0ea5e9;border-radius:2px;margin-right:4px"></span>Majoor</div>
+              <div><span style="display:inline-block;width:12px;height:12px;background:#0369a1;border-radius:2px;margin-right:4px"></span>Kajoor</div>
+              <div><span style="display:inline-block;width:12px;height:12px;background:#024b6b;border-radius:2px;margin-right:4px"></span>Ngoone</div>
+            </div>
+          </div>
+
+          <div id="map-wrapper">
+            <div class="three-maps">
+              <div class="map-card">
+                <div class="map-title">Majoor <span style="font-size:11px;color:var(--muted)">Ngor ↔ Soumbédioune</span></div>
+                <div class="map-instance">
+                  <img src="./carte1.png" alt="Carte Majoor" style="width:100%;height:100%;object-fit:cover"/>
+                </div>
+              </div>
+              <div class="map-card">
+                <div class="map-title">Kajoor <span style="font-size:11px;color:var(--muted)">Yoff ↔ Plateau</span></div>
+                <div class="map-instance">
+                  <img src="./carte2.png" alt="Carte Kajoor" style="width:100%;height:100%;object-fit:cover"/>
+                </div>
+              </div>
+              <div class="map-card">
+                <div class="map-title">Ngoone <span style="font-size:11px;color:var(--muted)">Rufisque ↔ Soumbédioune</span></div>
+                <div class="map-instance">
+                  <img src="./carte3.png" alt="Carte Ngoone" style="width:100%;height:100%;object-fit:cover"/>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;padding:12px;background:#f1f5f9;border-radius:8px">
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+              <span style="font-weight:600;font-size:14px">🔴 Suivi en temps réel</span>
+              <span style="font-size:12px;color:var(--muted)">Mis à jour toutes les 10 secondes</span>
+            </div>
+            <div id="realtime-status" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;font-size:13px"></div>
+          </div>
+          <div style="margin-top:12px" class="grid">
+            <div class="card">
+              <strong>Majoor — Ngor ↔ Soumbédioune</strong>
+              <p class="muted" style="margin-top:8px">
+                <span class="status-indicator active"></span>
+                Service : 8h–20h (pause 13h–15h)
+              </p>
+              <p class="muted">Prochain départ : <span id="next-majoor">--</span></p>
+              <p class="muted">Places disponibles : <span id="cap-majoor">23</span>/30</p>
+              <div class="capacity-bar"><div class="capacity-fill" id="bar-majoor" style="width:76.6%"></div></div>
+            </div>
+            <div class="card">
+              <strong>Kajoor — Yoff ↔ Plateau</strong>
+              <p class="muted" style="margin-top:8px">
+                <span class="status-indicator active"></span>
+                Service : 8h–20h (pause 13h–15h)
+              </p>
+              <p class="muted">Prochain départ : <span id="next-kajoor">--</span></p>
+              <p class="muted">Places disponibles : <span id="cap-kajoor">17</span>/30</p>
+              <div class="capacity-bar"><div class="capacity-fill" id="bar-kajoor" style="width:56.6%"></div></div>
+            </div>
+            <div class="card">
+              <strong>Ngoone — Rufisque ↔ Soumbédioune</strong>
+              <p class="muted" style="margin-top:8px">
+                <span class="status-indicator active"></span>
+                Service : 8h–20h (pause 13h–15h)
+              </p>
+              <p class="muted">Prochain départ : <span id="next-ngoone">--</span></p>
+              <p class="muted">Places disponibles : <span id="cap-ngoone">28</span>/30</p>
+              <div class="capacity-bar"><div class="capacity-fill" id="bar-ngoone" style="width:93.3%"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="billetterie" class="section">
+        <h2>Billetterie</h2>
+        <div class="card" style="margin-top:12px">
+          <p class="muted">Adulte : <strong>1500 FCFA</strong> — Enfant : <strong>700 FCFA</strong></p>
+          <p style="margin-top:10px">Sélectionnez la ligne, le ferry et le nombre de billets. Le système vérifie la disponibilité en temps réel (simulation).</p>
+          <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" onclick="openTicket('Majoor')">Réserver sur Majoor</button>
+            <button class="btn" style="background:#0369a1" onclick="openTicket('Kajoor')">Réserver sur Kajoor</button>
+            <button class="btn" style="background:#024b6b" onclick="openTicket('Ngoone')">Réserver sur Ngoone</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="actualites" class="section">
+        <h2>Actualités</h2>
+        <div class="card" style="margin-top:12px">
+          <article>
+            <strong>07/11/2025 — Maintenance programmée</strong>
+            <p class="muted">Route Majoor : pause technique de 10h à 12h. Merci pour votre compréhension.</p>
+          </article>
+          <article style="margin-top:10px">
+            <strong>06/11/2025 — Alerte météo</strong>
+            <p class="muted">Vent fort prévu cet après-midi — suivez nos annonces en temps réel.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="contact" class="section">
+        <h2>Contact</h2>
+        <div class="card" style="margin-top:12px;display:grid;grid-template-columns:1fr 320px;gap:12px;align-items:start">
+          <div>
+            <p class="muted">Pour toute question ou partenariat, écrivez-nous ou appelez-nous.</p>
+            <p><strong>Email :</strong> contact@terangamarine.sn</p>
+            <p><strong>Téléphone :</strong> +221 77 000 00 00</p>
+            <p><strong>Embarcadères :</strong></p>
+            <ul class="muted">
+              <li>Ngor — Quai principal, Lat: 14.7833 — Lon: -17.5123</li>
+              <li>Soumbédioune — Port, Lat: 14.6642 — Lon: -17.4541</li>
+              <li>Yoff — Jetée, Lat: 14.8067 — Lon: -17.4564</li>
+              <li>Plateau — Corniche, Lat: 14.6937 — Lon: -17.4441</li>
+              <li>Rufisque — Port, Lat: 14.6890 — Lon: -17.1540</li>
+            </ul>
+          </div>
+          <div>
+            <form action="#" onsubmit="event.preventDefault();alert('Formulaire soumis (simulation)');">
+              <label>Nom</label>
+              <input type="text" name="name" required>
+              <label>Email</label>
+              <input type="text" name="email" required>
+              <label>Message</label>
+              <input type="text" name="message" required>
+              <div style="margin-top:12px"><button class="btn" type="submit">Envoyer</button></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>© <span id="year"></span> Teranga Marine — Tous droits réservés.</div>
+        <div style="color:var(--muted);font-size:13px">Politique de confidentialité • Conditions générales</div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="modal" class="modal">
+    <div class="panel">
+      <h3>Réserver un billet</h3>
+      <form id="ticketForm" onsubmit="return submitTicket(event)">
+        <label>Ligne / Ferry</label>
+        <select id="ferrySelect">
+          <option value="Majoor">Majoor (Ngor ↔ Soumbédioune)</option>
+          <option value="Kajoor">Kajoor (Yoff ↔ Plateau)</option>
+          <option value="Ngoone">Ngoone (Rufisque ↔ Soumbédioune)</option>
+        </select>
+        <label>Adulte (1500 FCFA)</label>
+        <input type="number" id="adultCount" min="0" value="1">
+        <label>Enfant (700 FCFA)</label>
+        <input type="number" id="childCount" min="0" value="0">
+        <label>Nom du passager</label>
+        <input type="text" id="passName" required>
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" onclick="closeModal()" style="background:#e5e7eb;padding:8px 12px;border-radius:8px;border:none;cursor:pointer;transition:all 0.3s;font-weight:600">Annuler</button>
+          <button class="btn" type="submit">Payer (simulation)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const ferries = {
+      'Majoor': { seats:23, maxSeats:30, status:'A quai', next:'08:30' },
+      'Kajoor': { seats:17, maxSeats:30, status:'En route', next:'08:45' },
+      'Ngoone': { seats:28, maxSeats:30, status:'A quai', next:'09:00' }
+    };
+
+    function updateCaps(){
+      Object.keys(ferries).forEach(key => {
+        const ferry = ferries[key];
+        const capEl = document.getElementById('cap-' + key.toLowerCase());
+        const barEl = document.getElementById('bar-' + key.toLowerCase());
+        if(capEl) capEl.textContent = ferry.seats;
+        if(barEl) {
+          const percentage = (ferry.seats / ferry.maxSeats) * 100;
+          barEl.style.width = percentage + '%';
+        }
+      });
+    }
+    updateCaps();
+
+    function computeNext(){
+      document.getElementById('next-majoor').textContent = ferries['Majoor'].next + ' — ' + ferries['Majoor'].status;
+      document.getElementById('next-kajoor').textContent = ferries['Kajoor'].next + ' — ' + ferries['Kajoor'].status;
+      document.getElementById('next-ngoone').textContent = ferries['Ngoone'].next + ' — ' + ferries['Ngoone'].status;
+    }
+    computeNext();
+
+    function updateRealtimeStatus() {
+      const statusDiv = document.getElementById('realtime-status');
+      if (!statusDiv) return;
+      
+      statusDiv.innerHTML = Object.keys(ferries).map(key => {
+        const ferry = ferries[key];
+        const statusColor = ferry.status === 'En route' ? '#10b981' : '#0ea5e9';
+        const statusIcon = ferry.status === 'En route' ? '🚢' : '⚓';
+        return `
+          <div style="padding:8px;background:white;border-radius:6px;border-left:3px solid ${statusColor}">
+            <div style="font-weight:600;margin-bottom:4px">${statusIcon} ${key}</div>
+            <div style="color:var(--muted);font-size:12px">${ferry.status}</div>
+            <div style="margin-top:4px;font-size:12px">${ferry.seats}/${ferry.maxSeats} places</div>
+          </div>
+        `;
+      }).join('');
+    }
+    updateRealtimeStatus();
+    setInterval(updateRealtimeStatus, 10000);
+
+    setInterval(() => {
+      Object.keys(ferries).forEach(key => {
+        if(Math.random() > 0.7) {
+          ferries[key].seats = Math.max(5, ferries[key].seats + (Math.random() > 0.5 ? 1 : -1));
+          ferries[key].status = Math.random() > 0.5 ? 'En route' : 'A quai';
+        }
+      });
+      updateCaps();
+      updateRealtimeStatus();
+    }, 15000);
+
+    function openTicket(ferry) {
+      document.getElementById('modal').style.display = 'flex';
+      document.getElementById('ferrySelect').value = ferry;
+    }
+
+    function closeModal() {
+      document.getElementById('modal').style.display = 'none';
+    }
+
+    function submitTicket(e) {
+      e.preventDefault();
+      const ferry = document.getElementById('ferrySelect').value;
+      const adults = parseInt(document.getElementById('adultCount').value);
+      const children = parseInt(document.getElementById('childCount').value);
+      const name = document.getElementById('passName').value;
+      const total = (adults * 1500) + (children * 700);
+      
+      if(ferries[ferry].seats < (adults + children)) {
+        alert('⚠️ Pas assez de places disponibles sur ce ferry !');
+        return false;
+      }
+      
+      alert(`✅ Réservation confirmée pour ${name}\n${ferry}\n${adults} adulte(s) + ${children} enfant(s)\nTotal: ${total} FCFA`);
+      ferries[ferry].seats -= (adults + children);
+      updateCaps();
+      closeModal();
+      return false;
+    }
+
+    window.onclick = function(e) {
+      const modal = document.getElementById('modal');
+      if (e.target == modal) {
+        closeModal();
+      }
+    }
+  </script>
+</body>
+</html>
